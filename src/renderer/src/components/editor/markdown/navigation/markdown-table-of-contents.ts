@@ -75,11 +75,14 @@ export function buildMarkdownTableOfContents(markdown: string): MarkdownTocItem[
       typeof node.depth === 'number' &&
       isMarkdownTocLevel(node.depth)
     ) {
-      const title = normalizeMarkdownTocTitle(markdownAstNodeToText(node))
+      const text = markdownAstNodeToText(node)
+      const title = normalizeMarkdownTocTitle(text)
       if (title) {
         appendTocItem(stack, {
           children: [],
-          id: slugger.slug(title),
+          // Why: rehype-slug slugs the raw heading text, so collapsing whitespace
+          // first would turn "Build  status" into build-status instead of build--status.
+          id: slugger.slug(text),
           level: node.depth,
           title
         })
